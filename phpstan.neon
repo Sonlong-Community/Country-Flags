@@ -1,19 +1,20 @@
 includes:
+    - /raw/WCF-6.2/phpstan-ambient.neon
     - phpstan-ambient.neon
-    - ../../../../mnt/storagebox2-coding/raw/WCF-6.2/phpstan-ambient.neon
+    - phpstan-baseline.neon
 
 parameters:
-    bootstrapFiles:
-        - phpstan-bootstrap.php
-
     level: 6
+    phpVersion:
+        min: 80302
+        max: 80499
     paths:
         - files
     scanDirectories:
-        - ../../../../mnt/storagebox2-coding/templates/php/wsc6.2/
+        - /raw/WCF-6.2/wcfsetup/install/files
     excludePaths:
         analyse:
-            - ../../../../mnt/storagebox2-coding/templates/php/wsc6.2/lib/system/api/
+            - /raw/WCF-6.2/constants.php
     ignoreErrors:
         - identifier: match.unhandled
         - identifier: method.unused
