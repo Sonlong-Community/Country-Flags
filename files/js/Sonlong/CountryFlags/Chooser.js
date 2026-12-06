@@ -16,7 +16,7 @@ define(["require", "exports", "WoltLabSuite/Core/Language", "WoltLabSuite/Core/D
     const _choosers = new Map();
     const _forms = new WeakMap();
     const _submitInputs = new Map();
-    function initElement(chooserId, element, countryCode, countries, callback, allowEmptyValue) {
+    function initElement(chooserId, element, countryCode, countries, callback, allowEmptyValue, immutable) {
         let container;
         const parent = element.parentElement;
         if (parent.nodeName === "DD") {
@@ -110,7 +110,13 @@ define(["require", "exports", "WoltLabSuite/Core/Language", "WoltLabSuite/Core/D
             div.appendChild(span);
         }
         dropdownMenu.appendChild(fragment);
-        (0, Simple_1.init)(dropdownToggle);
+        if (immutable) {
+            dropdownToggle.classList.add("disabled");
+            dropdownToggle.setAttribute("aria-disabled", "true");
+        }
+        else {
+            (0, Simple_1.init)(dropdownToggle);
+        }
         _choosers.set(chooserId, {
             callback,
             dropdownMenu,
@@ -216,8 +222,10 @@ define(["require", "exports", "WoltLabSuite/Core/Language", "WoltLabSuite/Core/D
     }
     /**
      * Setup a new chooser.
+     *
+     * The parameter `immutable` is available since 2.0.1.
      */
-    function setup(containerId, chooserId, countryCode, countries, callback, allowEmptyValue) {
+    function setup(containerId, chooserId, countryCode, countries, callback, allowEmptyValue, immutable = false) {
         if (_choosers.has(chooserId)) {
             return;
         }
@@ -234,6 +242,6 @@ define(["require", "exports", "WoltLabSuite/Core/Language", "WoltLabSuite/Core/D
             element.value = countryCode;
             container.appendChild(element);
         }
-        initElement(chooserId, element, countryCode, countries, callback, allowEmptyValue);
+        initElement(chooserId, element, countryCode, countries, callback, allowEmptyValue, immutable);
     }
 });

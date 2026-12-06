@@ -22,6 +22,7 @@ function initElement(
   countries: Countries,
   callback: CallbackSelect | undefined,
   allowEmptyValue: boolean,
+  immutable: boolean,
 ): void {
   let container: HTMLElement;
 
@@ -139,7 +140,12 @@ function initElement(
 
   dropdownMenu.appendChild(fragment);
 
-  initDropdownSimple(dropdownToggle);
+  if (immutable) {
+    dropdownToggle.classList.add("disabled");
+    dropdownToggle.setAttribute("aria-disabled", "true");
+  } else {
+    initDropdownSimple(dropdownToggle);
+  }
 
   _choosers.set(chooserId, {
     callback,
@@ -271,6 +277,8 @@ export function setCountryCode(chooserId: ChooserId, countryCode: string): void 
 
 /**
  * Setup a new chooser.
+ *
+ * The parameter `immutable` is available since 2.0.1.
  */
 export function setup(
   containerId: string,
@@ -279,6 +287,7 @@ export function setup(
   countries: Countries,
   callback: CallbackSelect | undefined,
   allowEmptyValue: boolean,
+  immutable = false,
 ): void {
   if (_choosers.has(chooserId)) {
     return;
@@ -299,7 +308,7 @@ export function setup(
     container.appendChild(element);
   }
 
-  initElement(chooserId, element, countryCode, countries, callback, allowEmptyValue);
+  initElement(chooserId, element, countryCode, countries, callback, allowEmptyValue, immutable);
 }
 
 type CallbackSelect = (listItem: HTMLElement) => void;

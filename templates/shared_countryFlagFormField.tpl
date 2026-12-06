@@ -23,7 +23,8 @@
 				'{if $field->getValue()}{unsafe:$field->getValue()|encodeJS}{/if}',
 				countries,
 				undefined,
-				{if !$field->isRequired()}true{else}false{/if}
+				{if !$field->isRequired()}true{else}false{/if},
+				{if $field->isImmutable()}true{else}false{/if}
 			)
 		});
 </script>
