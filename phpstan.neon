@@ -4,19 +4,13 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 6
+    level: 8
     phpVersion:
-        min: 80302
+        min: 80102
         max: 80499
     paths:
         - files
     scanDirectories:
         - /raw/WCF-6.2/wcfsetup/install/files
-    excludePaths:
-        analyse:
-            - /raw/WCF-6.2/constants.php
-    ignoreErrors:
-        - identifier: match.unhandled
-        - identifier: method.unused
-        - identifier: new.static
-        - identifier: trait.unused 
+    scanFiles:
+        - /raw/WCF-6.2/constants.php

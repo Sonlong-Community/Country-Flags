@@ -46,7 +46,7 @@ final class CountryFlagFormField extends AbstractFormField implements IImmutable
             ];
         }
 
-        return \json_encode($countries);
+        return \json_encode($countries, \JSON_THROW_ON_ERROR);
     }
 
     #[\Override]

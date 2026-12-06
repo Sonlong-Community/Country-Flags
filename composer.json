@@ -5,6 +5,7 @@
   },
   "scripts": {
     "csfix": "vendor/bin/php-cs-fixer fix",
-    "stan": "vendor/bin/phpstan analyse --memory-limit=512M --generate-baseline"
+    "stan": "vendor/bin/phpstan analyse --memory-limit=512M",
+    "stan-baseline": "vendor/bin/phpstan analyse --memory-limit=512M --generate-baseline"
   }
 }

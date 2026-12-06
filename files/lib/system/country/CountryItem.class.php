@@ -37,7 +37,7 @@ final class CountryItem
                 \strtoupper($this->countryCode)
             ),
             WCF::getLanguage()->getLocale(),
-        );
+        ) ?: \strtoupper($this->countryCode);
     }
 
     /**
