@@ -7,7 +7,7 @@ use wcf\system\country\CountryItem;
 /**
  * Eager cache implementation for country items.
  *
- * @author Stefan Larisch <Sonlong>, Marco Daries <xDeraiser>
+ * @author Stefan Larisch <Sonlong>, Marco Daries
  * @copyright 2002-2025 Sonlong-Community
  * @license MIT License <https://opensource.org/licenses/MIT>
  *

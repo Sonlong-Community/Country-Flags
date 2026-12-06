@@ -9,7 +9,7 @@ use wcf\system\form\builder\field\validation\FormFieldValidationError;
 /**
  * Implementation of a form field for selecting a country flag.
  *
- * @author Stefan Larisch <Sonlong>, Marco Daries <xDeraiser>
+ * @author Stefan Larisch <Sonlong>, Marco Daries
  * @copyright 2002-2025 Sonlong-Community
  * @license MIT License <https://opensource.org/licenses/MIT>
  */

@@ -8,7 +8,7 @@ use wcf\system\SingletonFactory;
 /**
  * Handles country-related operations.
  *
- * @author Stefan Larisch <Sonlong>, Marco Daries <xDeraiser>
+ * @author Stefan Larisch <Sonlong>, Marco Daries
  * @copyright 2002-2025 Sonlong-Community
  * @license MIT License <https://opensource.org/licenses/MIT>
  */

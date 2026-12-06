@@ -7,7 +7,7 @@ use wcf\system\WCF;
 /**
  * Represents a country with code, name, and flag path.
  *
- * @author Stefan Larisch <Sonlong>, Marco Daries <xDeraiser>
+ * @author Stefan Larisch <Sonlong>, Marco Daries
  * @copyright 2002-2025 Sonlong-Community
  * @license MIT License <https://opensource.org/licenses/MIT>
  */
