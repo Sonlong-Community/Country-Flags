@@ -20,7 +20,7 @@
 			setup(
 				identify(childByTag(elById('{unsafe:$field->getPrefixedId()|encodeJS}Container'), 'DD')),
 				'{unsafe:$field->getPrefixedId()|encodeJS}',
-				'{if $field->getValue()}{$field->getValue()}{/if}',
+				'{if $field->getValue()}{unsafe:$field->getValue()|encodeJS}{/if}',
 				countries,
 				undefined,
 				{if !$field->isRequired()}true{else}false{/if}

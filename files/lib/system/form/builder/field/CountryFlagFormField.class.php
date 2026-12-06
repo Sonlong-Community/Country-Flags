@@ -72,14 +72,19 @@ final class CountryFlagFormField extends AbstractFormField implements IImmutable
     #[\Override]
     public function validate(): void
     {
-        if (
-            $this->isRequired()
-            && ($this->getValue() === null || CountryHandler::getInstance()->getCountry($this->getValue()) === null)
-        ) {
+        $value = $this->getValue();
+
+        if ($value === null || $value === '') {
+            if ($this->isRequired()) {
+                $this->addValidationError(new FormFieldValidationError('empty'));
+            }
+        } elseif (!\is_string($value) || CountryHandler::getInstance()->getCountry($value) === null) {
             $this->addValidationError(new FormFieldValidationError(
                 'invalidValue',
                 'wcf.global.form.error.noValidSelection'
             ));
         }
+
+        parent::validate();
     }
 }
