@@ -39,7 +39,7 @@ final class CountryFlagFormField extends AbstractFormField implements IImmutable
     public function getCountriesJSON(): string
     {
         $countries = [];
-        foreach ($this->getCountries() as $code => $country) {
+        foreach ($this->getCountries() as $country) {
             $countries[$country->getCountryCode()] = [
                 'countryName' => $country->getCountryName(),
                 'iconPath' => $country->getFilePath(),
