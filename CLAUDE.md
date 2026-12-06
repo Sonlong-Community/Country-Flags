@@ -8,18 +8,19 @@ WoltLab-Suite-Plugin `de.sonlong-community.country.flags` (aktuell v2.0.0, benö
 
 ## Framework-Referenz
 
-Das Framework (WoltLab Suite Core 6.2) liegt **außerhalb des Repos** unter `/raw/WCF-6.2` (nicht `WSC6.2`; daneben `WCF-6.1`, `WCF-6.3`). Nutze es zum Nachschlagen von Basisklassen (`SingletonFactory`, `AbstractEagerCache`, `AbstractFormField`, `TImmutableFormField` …), z. B. unter `/raw/WCF-6.2/com.woltlab.wcf/files/lib/` und für TS-Typen `/raw/WCF-6.2/ts` bzw. `node_modules/@woltlab/d.ts`. Die PHPStan-Konfiguration ([phpstan.neon](phpstan.neon)) nutzt diesen Pfad direkt: `/raw/WCF-6.2/phpstan-ambient.neon` (include) und `/raw/WCF-6.2/wcfsetup/install/files` (scanDirectories); PHP-Version 8.3.2–8.4.99, Level 6, `phpstan-baseline.neon` wird eingebunden. Ein Bootstrap-File gibt es nicht mehr.
+Das Framework (WoltLab Suite Core 6.2) liegt **außerhalb des Repos** unter `/raw/WCF-6.2` (nicht `WSC6.2`; daneben `WCF-6.1`, `WCF-6.3`). Nutze es zum Nachschlagen von Basisklassen (`SingletonFactory`, `AbstractEagerCache`, `AbstractFormField`, `TImmutableFormField` …), z. B. unter `/raw/WCF-6.2/com.woltlab.wcf/files/lib/` und für TS-Typen `/raw/WCF-6.2/ts` bzw. `node_modules/@woltlab/d.ts`. Die PHPStan-Konfiguration ([phpstan.neon](phpstan.neon)) nutzt diesen Pfad direkt: `/raw/WCF-6.2/phpstan-ambient.neon` (include), `/raw/WCF-6.2/wcfsetup/install/files` (scanDirectories) und `/raw/WCF-6.2/constants.php` (scanFiles); PHP-Version 8.1.2–8.4.99 (wie der Core; das Plugin muss auf PHP 8.1 bis 8.4 laufen, also keine 8.2/8.3-only-Features wie `readonly`-Klassen, typisierte Klassenkonstanten, DNF-Typen oder `json_validate()`; `#[\Override]` ist ok, da unter 8.1 nur ein ignoriertes Attribut), **Level 8** (bewusst strenger als der Core, wie MotoTip), `phpstan-baseline.neon` wird eingebunden (leer halten). Ein Bootstrap-File gibt es nicht mehr. Das Tooling (phpstan.neon, composer-Scripts, tsconfig.json, eslint.config.mjs) entspricht MotoTip (`/projects/Sonlong-Community/MotoTip/main`).
 
 ## Befehle
 
 ```bash
 composer csfix          # php-cs-fixer (Regeln: .php-cs-fixer.dist.php, nur files/)
-composer stan           # PHPStan Level 6; ACHTUNG: Script nutzt --generate-baseline und überschreibt phpstan-baseline.neon
+composer stan           # PHPStan Level 8, muss fehlerfrei durchlaufen
+composer stan-baseline  # nur bewusst: überschreibt phpstan-baseline.neon
 vendor/bin/phpcs        # PSR12 laut .phpcs.xml (falls installiert; nicht in composer.json)
 
-npx tsc                 # TS (ts/) -> AMD-JS (files/js/), siehe tsconfig.json
+npx tsc                 # TS (ts/) -> AMD-JS (files/js/), strict-Modus, siehe tsconfig.json
 npx prettier --write ts # printWidth 120, trailingComma all
-npx eslint ts           # es gibt keine eigene eslint.config im Repo (Vorlage: /raw/WCF-6.2/eslint.config.mjs)
+npx eslint ts           # eslint.config.mjs (Flat-Config, recommended-type-checked + prettier, no-explicit-any/no-unsafe-* aktiv)
 ```
 
 Es gibt keine Tests. Ein Build-/Package-Skript existiert nicht; das Plugin-Archiv (`*.tar`/`*.tar.gz`, git-ignoriert) wird manuell aus `files/`, `templates/`, `language/`, `package.xml` gebaut.
