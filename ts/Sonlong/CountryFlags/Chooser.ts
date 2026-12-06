@@ -13,13 +13,14 @@ import { triggerEvent } from "WoltLabSuite/Core/Core";
 
 const _choosers = new Map<ChooserId, ChooserData>();
 const _forms = new WeakMap<HTMLFormElement, ChooserId[]>();
+const _submitInputs = new Map<ChooserId, HTMLInputElement>();
 
 function initElement(
   chooserId: ChooserId,
   element: SelectFieldOrHiddenInput,
   countryCode: string,
   countries: Countries,
-  callback: CallbackSelect,
+  callback: CallbackSelect | undefined,
   allowEmptyValue: boolean,
 ): void {
   let container: HTMLElement;
@@ -148,7 +149,7 @@ function initElement(
   });
 
   // bind to submit event
-  const form = element.closest("form") as HTMLFormElement;
+  const form = element.closest("form");
   if (form !== null) {
     form.addEventListener("submit", onSubmit);
 
@@ -158,24 +159,46 @@ function initElement(
       _forms.set(form, chooserIds);
     }
 
-    chooserIds.push(chooserId);
+    if (!chooserIds.includes(chooserId)) {
+      chooserIds.push(chooserId);
+    }
   }
 }
 
 /**
- * Inserts hidden input fields for each selected country chooser.
+ * Ensures that the value of each country chooser in the form is submitted.
+ *
+ * If the chooser element itself is not part of the form under the chooser id,
+ * a single hidden input field is created and updated on every submit.
  */
 function onSubmit(event: Event): void {
   const form = event.currentTarget as HTMLFormElement;
-  const elementIds = _forms.get(form)!;
+  const chooserIds = _forms.get(form);
+  if (chooserIds === undefined) {
+    return;
+  }
 
-  elementIds.forEach((elementId) => {
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = elementId;
-    input.value = getCountryCode(elementId);
+  chooserIds.forEach((chooserId) => {
+    const chooser = _choosers.get(chooserId);
+    if (chooser === undefined) {
+      return;
+    }
 
-    form.appendChild(input);
+    if (chooser.element.form === form && chooser.element.name === chooserId) {
+      return;
+    }
+
+    let input = _submitInputs.get(chooserId);
+    if (input === undefined || input.form !== form) {
+      input = document.createElement("input");
+      input.type = "hidden";
+      input.name = chooserId;
+      form.appendChild(input);
+
+      _submitInputs.set(chooserId, input);
+    }
+
+    input.value = chooser.element.value;
   });
 }
 
@@ -235,6 +258,7 @@ export function getCountryCode(chooserId: ChooserId): string {
  */
 export function removeChooser(chooserId: ChooserId): void {
   _choosers.delete(chooserId);
+  _submitInputs.delete(chooserId);
 }
 
 export function setCountryCode(chooserId: ChooserId, countryCode: string): void {
@@ -253,7 +277,7 @@ export function setup(
   chooserId: ChooserId,
   countryCode: string,
   countries: Countries,
-  callback: CallbackSelect,
+  callback: CallbackSelect | undefined,
   allowEmptyValue: boolean,
 ): void {
   if (_choosers.has(chooserId)) {
@@ -283,7 +307,7 @@ type ChooserId = string;
 type SelectFieldOrHiddenInput = HTMLSelectElement | HTMLInputElement;
 
 interface ChooserData {
-  callback: CallbackSelect;
+  callback: CallbackSelect | undefined;
   dropdownMenu: HTMLUListElement;
   dropdownToggle: HTMLAnchorElement;
   element: SelectFieldOrHiddenInput;

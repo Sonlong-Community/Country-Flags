@@ -15,6 +15,7 @@ define(["require", "exports", "WoltLabSuite/Core/Language", "WoltLabSuite/Core/D
     exports.setup = setup;
     const _choosers = new Map();
     const _forms = new WeakMap();
+    const _submitInputs = new Map();
     function initElement(chooserId, element, countryCode, countries, callback, allowEmptyValue) {
         let container;
         const parent = element.parentElement;
@@ -125,21 +126,40 @@ define(["require", "exports", "WoltLabSuite/Core/Language", "WoltLabSuite/Core/D
                 chooserIds = [];
                 _forms.set(form, chooserIds);
             }
-            chooserIds.push(chooserId);
+            if (!chooserIds.includes(chooserId)) {
+                chooserIds.push(chooserId);
+            }
         }
     }
     /**
-     * Inserts hidden input fields for each selected country chooser.
+     * Ensures that the value of each country chooser in the form is submitted.
+     *
+     * If the chooser element itself is not part of the form under the chooser id,
+     * a single hidden input field is created and updated on every submit.
      */
     function onSubmit(event) {
         const form = event.currentTarget;
-        const elementIds = _forms.get(form);
-        elementIds.forEach((elementId) => {
-            const input = document.createElement("input");
-            input.type = "hidden";
-            input.name = elementId;
-            input.value = getCountryCode(elementId);
-            form.appendChild(input);
+        const chooserIds = _forms.get(form);
+        if (chooserIds === undefined) {
+            return;
+        }
+        chooserIds.forEach((chooserId) => {
+            const chooser = _choosers.get(chooserId);
+            if (chooser === undefined) {
+                return;
+            }
+            if (chooser.element.form === form && chooser.element.name === chooserId) {
+                return;
+            }
+            let input = _submitInputs.get(chooserId);
+            if (input === undefined || input.form !== form) {
+                input = document.createElement("input");
+                input.type = "hidden";
+                input.name = chooserId;
+                form.appendChild(input);
+                _submitInputs.set(chooserId, input);
+            }
+            input.value = chooser.element.value;
         });
     }
     function select(chooserId, countryCode, listItem) {
@@ -186,6 +206,7 @@ define(["require", "exports", "WoltLabSuite/Core/Language", "WoltLabSuite/Core/D
      */
     function removeChooser(chooserId) {
         _choosers.delete(chooserId);
+        _submitInputs.delete(chooserId);
     }
     function setCountryCode(chooserId, countryCode) {
         if (_choosers.get(chooserId) === undefined) {
