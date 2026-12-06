@@ -13,8 +13,6 @@
 <script data-relocate="true">
 	require(['Sonlong/CountryFlags/Chooser', 'WoltLabSuite/Core/Dom/Traverse', 'WoltLabSuite/Core/Dom/Util'],
 		function({ setup }, { childByTag }, { identify }) {
-			{jsphrase name='wcf.global.country.noSelection'}
-
 			var countries = {unsafe:$field->getCountriesJSON()}
 
 			setup(
@@ -23,7 +21,7 @@
 				'{if $field->getValue()}{unsafe:$field->getValue()|encodeJS}{/if}',
 				countries,
 				undefined,
-				{if !$field->isRequired()}true{else}false{/if},
+				true,
 				{if $field->isImmutable()}true{else}false{/if}
 			)
 		});

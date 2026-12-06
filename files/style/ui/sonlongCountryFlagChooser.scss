@@ -1,0 +1,141 @@
+/* Searchable country flag chooser, see `Sonlong/CountryFlags/Chooser` */
+.countryFlagChooser {
+	display: flex;
+	max-width: 350px;
+	position: relative;
+	width: 100%;
+}
+
+.countryFlagChooser__toggle {
+	align-items: center;
+	cursor: pointer;
+	display: flex;
+	gap: 10px;
+	min-height: 34px;
+	text-align: left;
+	width: 100%;
+
+	@include input;
+
+	&:disabled {
+		cursor: not-allowed;
+	}
+
+	> .countryFlagChooser__label {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	> .countryFlagChooser__caret {
+		color: var(--wcfInputPlaceholder);
+		flex: 0 0 auto;
+	}
+}
+
+.countryFlagChooser--clearable .countryFlagChooser__toggle > .countryFlagChooser__label {
+	padding-right: 24px;
+}
+
+.countryFlagChooser__label--empty {
+	color: var(--wcfInputPlaceholder);
+}
+
+.countryFlagChooser__clear {
+	align-items: center;
+	background-color: transparent;
+	border: 0;
+	border-radius: var(--wcfBorderRadius);
+	color: var(--wcfInputPlaceholder);
+	cursor: pointer;
+	display: flex;
+	justify-content: center;
+	padding: 4px;
+	position: absolute;
+	right: 32px;
+	top: 50%;
+	transform: translateY(-50%);
+
+	&:hover,
+	&:focus-visible {
+		color: var(--wcfInputTextActive);
+	}
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.countryFlagChooser__flag {
+	border-radius: 2px;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+	flex: 0 0 24px;
+	height: 16px;
+	object-fit: cover;
+	width: 24px;
+}
+
+.countryFlagChooser__flag--empty {
+	border: 1px dashed var(--wcfInputBorder);
+	box-shadow: none;
+	box-sizing: border-box;
+	display: inline-block;
+}
+
+.dropdownMenu.countryFlagChooser__menu {
+	max-width: calc(100vw - 20px);
+	min-width: 240px;
+	overflow: hidden;
+	padding: 0;
+}
+
+.countryFlagChooser__search {
+	border-bottom: 1px solid var(--wcfDropdownBorderInner);
+	padding: 8px;
+
+	> input {
+		width: 100%;
+	}
+}
+
+.countryFlagChooser__list {
+	max-height: 300px;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 4px 0;
+	position: relative;
+
+	> li[hidden] {
+		display: none !important;
+	}
+
+	> li > .countryFlagChooser__item {
+		align-items: center;
+		display: flex;
+		gap: 10px;
+		max-width: none;
+	}
+
+	> li[aria-selected="true"] .countryFlagChooser__label {
+		font-weight: 600;
+	}
+
+	.countryFlagChooser__label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+
+.countryFlagChooser__noMatches {
+	color: var(--wcfContentDimmedText);
+	padding: 8px 12px;
+
+	@include wcfFontSmall;
+
+	&[hidden] {
+		display: none;
+	}
+}

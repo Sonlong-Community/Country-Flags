@@ -1,5 +1,5 @@
 /**
- * Dropdown country chooser.
+ * Searchable dropdown country chooser.
  *
  * @author Stefan Larisch <Sonlong>, Marco Daries <xDeraiser>
  * @copyright 2002-2025 Sonlong-Community
@@ -7,13 +7,67 @@
  */
 
 import { getPhrase } from "WoltLabSuite/Core/Language";
-import { hide as hideElement } from "WoltLabSuite/Core/Dom/Util";
-import { init as initDropdownSimple } from "WoltLabSuite/Core/Ui/Dropdown/Simple";
+import { hide as hideElement, identify } from "WoltLabSuite/Core/Dom/Util";
+import UiDropdownSimple from "WoltLabSuite/Core/Ui/Dropdown/Simple";
 import { triggerEvent } from "WoltLabSuite/Core/Core";
 
 const _choosers = new Map<ChooserId, ChooserData>();
 const _forms = new WeakMap<HTMLFormElement, ChooserId[]>();
 const _submitInputs = new Map<ChooserId, HTMLInputElement>();
+
+/**
+ * Normalizes a string for case and accent insensitive searching.
+ */
+function normalize(value: string): string {
+  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase();
+}
+
+function createFlag(iconPath: string, lazy: boolean): HTMLImageElement {
+  const img = document.createElement("img");
+  img.src = iconPath;
+  img.alt = "";
+  img.className = "countryFlagChooser__flag";
+  img.height = 16;
+  img.width = 24;
+  img.loading = lazy ? "lazy" : "eager";
+
+  return img;
+}
+
+function createFlagPlaceholder(): HTMLSpanElement {
+  const placeholder = document.createElement("span");
+  placeholder.className = "countryFlagChooser__flag countryFlagChooser__flag--empty";
+
+  return placeholder;
+}
+
+function createItem(code: string, name: string, iconPath: string | null): ItemData {
+  const listItem = document.createElement("li");
+  listItem.className = "countryFlagChooser__option";
+  listItem.dataset.countryCode = code;
+  listItem.setAttribute("role", "option");
+  listItem.setAttribute("aria-selected", "false");
+  identify(listItem);
+
+  const content = document.createElement("span");
+  content.className = "countryFlagChooser__item";
+  content.append(iconPath !== null ? createFlag(iconPath, true) : createFlagPlaceholder());
+
+  const label = document.createElement("span");
+  label.className = "countryFlagChooser__label";
+  label.textContent = name;
+  content.append(label);
+
+  listItem.append(content);
+
+  return {
+    code,
+    iconPath,
+    listItem,
+    name,
+    searchValue: normalize(name),
+  };
+}
 
 function initElement(
   chooserId: ChooserId,
@@ -24,135 +78,100 @@ function initElement(
   allowEmptyValue: boolean,
   immutable: boolean,
 ): void {
-  let container: HTMLElement;
+  const container = document.createElement("div");
+  container.className = "countryFlagChooser";
 
   const parent = element.parentElement!;
   if (parent.nodeName === "DD") {
-    container = document.createElement("div");
-    container.className = "dropdown";
-
     parent.insertAdjacentElement("afterbegin", container);
   } else {
-    container = parent;
-    container.classList.add("dropdown");
+    element.insertAdjacentElement("beforebegin", container);
   }
 
   hideElement(element);
 
-  const dropdownToggle = document.createElement("a");
-  dropdownToggle.className = "dropdownToggle boxFlag box24 inputPrefix";
-  if (parent.nodeName === "DD") {
-    dropdownToggle.classList.add("button");
-  }
-  container.appendChild(dropdownToggle);
+  const dropdownToggle = document.createElement("button");
+  dropdownToggle.type = "button";
+  dropdownToggle.className = "countryFlagChooser__toggle";
+  dropdownToggle.disabled = immutable;
+  dropdownToggle.setAttribute("aria-haspopup", "listbox");
+  dropdownToggle.setAttribute("aria-expanded", "false");
+  container.append(dropdownToggle);
+
+  const clearButton = document.createElement("button");
+  clearButton.type = "button";
+  clearButton.className = "countryFlagChooser__clear";
+  clearButton.title = getPhrase("wcf.global.country.noSelection");
+  clearButton.setAttribute("aria-label", clearButton.title);
+  clearButton.hidden = true;
+  const clearIcon = document.createElement("fa-icon");
+  clearIcon.setIcon("xmark");
+  clearButton.append(clearIcon);
+  container.append(clearButton);
+
+  const menu = document.createElement("div");
+  menu.className = "dropdownMenu countryFlagChooser__menu";
+
+  const search = document.createElement("div");
+  search.className = "countryFlagChooser__search";
+  menu.append(search);
+
+  const searchInput = document.createElement("input");
+  searchInput.type = "search";
+  searchInput.autocomplete = "off";
+  searchInput.placeholder = getPhrase("wcf.global.filter.placeholder");
+  searchInput.setAttribute("aria-label", searchInput.placeholder);
+  searchInput.setAttribute("role", "combobox");
+  searchInput.setAttribute("aria-autocomplete", "list");
+  searchInput.setAttribute("aria-expanded", "true");
+  search.append(searchInput);
 
   const dropdownMenu = document.createElement("ul");
-  dropdownMenu.className = "dropdownMenu countryFlag";
-  dropdownMenu.style.maxHeight = "200px";
-  dropdownMenu.style.overflowY = "auto";
-  container.appendChild(dropdownMenu);
+  dropdownMenu.className = "countryFlagChooser__list";
+  dropdownMenu.setAttribute("role", "listbox");
+  searchInput.setAttribute("aria-controls", identify(dropdownMenu));
+  menu.append(dropdownMenu);
 
-  function callbackClick(event: MouseEvent): void {
-    const target = event.currentTarget as HTMLElement;
-    const countryCode = target.dataset.countryCode!;
+  const noMatches = document.createElement("div");
+  noMatches.className = "countryFlagChooser__noMatches";
+  noMatches.textContent = getPhrase("wcf.global.filter.error.noMatches");
+  noMatches.hidden = true;
+  menu.append(noMatches);
 
-    const activeItem = dropdownMenu.querySelector(".active");
-    if (activeItem !== null) {
-      activeItem.classList.remove("active");
-    }
-
-    target.classList.add("active");
-
-    select(chooserId, countryCode, target);
+  const items: ItemData[] = [];
+  if (allowEmptyValue) {
+    items.push(createItem("", getPhrase("wcf.global.country.noSelection"), null));
   }
-
-  const icon = document.createElement("fa-icon");
-  icon.setIcon("caret-down", true);
-
-  const fragment = document.createDocumentFragment();
-
   Object.entries(countries).forEach(([code, country]) => {
-    const listItem = document.createElement("li");
-    listItem.className = "boxFlage";
-    listItem.addEventListener("click", callbackClick);
-    listItem.dataset.countryCode = code;
-    fragment.appendChild(listItem);
-
-    const link = document.createElement("a");
-    link.className = "box24";
-    link.href = "#";
-    link.addEventListener("click", (event) => event.preventDefault());
-    listItem.appendChild(link);
-
-    const img = document.createElement("img");
-    img.src = country.iconPath;
-    img.alt = "";
-    img.className = "iconFlag";
-    img.height = 16;
-    img.width = 24;
-    img.loading = "eager";
-    link.appendChild(img);
-
-    const span = document.createElement("span");
-    span.textContent = country.countryName;
-    link.appendChild(span);
-
-    if (code === countryCode) {
-      dropdownToggle.innerHTML = link.innerHTML;
-      dropdownToggle.append(icon);
-    }
+    items.push(createItem(code, country.countryName, country.iconPath));
   });
 
-  if (allowEmptyValue) {
-    const divider = document.createElement("li");
-    divider.className = "dropdownDivider";
-    fragment.appendChild(divider);
+  const fragment = document.createDocumentFragment();
+  items.forEach((item) => fragment.append(item.listItem));
+  dropdownMenu.append(fragment);
 
-    const listItem = document.createElement("li");
-    listItem.dataset.countryCode = "";
-    listItem.addEventListener("click", callbackClick);
-    fragment.appendChild(listItem);
-
-    const link = document.createElement("a");
-    link.textContent = getPhrase("wcf.global.country.noSelection");
-    listItem.appendChild(link);
-
-    if (countryCode === "") {
-      dropdownToggle.innerHTML = link.innerHTML;
-      dropdownToggle.append(icon);
-    }
-  } else if (countryCode === "") {
-    dropdownToggle.innerHTML = "";
-
-    const div = document.createElement("div");
-    dropdownToggle.appendChild(div);
-
-    const icon = document.createElement("fa-icon");
-    icon.size = 24;
-    icon.setIcon("question");
-    div.appendChild(icon);
-
-    const span = document.createElement("span");
-    span.textContent = getPhrase("wcf.global.country.noSelection");
-    span.append(icon);
-    div.appendChild(span);
-  }
-
-  dropdownMenu.appendChild(fragment);
-
-  if (immutable) {
-    dropdownToggle.classList.add("disabled");
-    dropdownToggle.setAttribute("aria-disabled", "true");
-  } else {
-    initDropdownSimple(dropdownToggle);
-  }
-
-  _choosers.set(chooserId, {
+  const chooser: ChooserData = {
+    allowEmptyValue,
     callback,
+    clearButton,
+    container,
+    containerId: identify(container),
     dropdownMenu,
     dropdownToggle,
     element,
-  });
+    highlighted: null,
+    items,
+    menu,
+    noMatches,
+    searchInput,
+  };
+  _choosers.set(chooserId, chooser);
+
+  updateSelection(chooser, countryCode);
+
+  if (!immutable) {
+    initDropdown(chooserId, chooser);
+  }
 
   // bind to submit event
   const form = element.closest("form");
@@ -169,6 +188,229 @@ function initElement(
       chooserIds.push(chooserId);
     }
   }
+}
+
+function initDropdown(chooserId: ChooserId, chooser: ChooserData): void {
+  const { containerId, dropdownMenu, dropdownToggle, menu, searchInput } = chooser;
+
+  UiDropdownSimple.initFragment(chooser.container, menu);
+  UiDropdownSimple.registerCallback(containerId, (_containerId, action) => {
+    if (action === "open") {
+      onOpen(chooser);
+    } else {
+      dropdownToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  const close = (focusToggle: boolean): void => {
+    UiDropdownSimple.close(containerId);
+    if (focusToggle) {
+      dropdownToggle.focus();
+    }
+  };
+
+  dropdownToggle.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    UiDropdownSimple.toggleDropdown(containerId, dropdownToggle, true);
+  });
+
+  dropdownToggle.addEventListener("keydown", (event) => {
+    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && !UiDropdownSimple.isOpen(containerId)) {
+      event.preventDefault();
+
+      UiDropdownSimple.open(containerId, true, dropdownToggle);
+    }
+  });
+
+  chooser.clearButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    select(chooserId, "");
+    dropdownToggle.focus();
+  });
+
+  // Clicks inside the menu must not reach the global click handler that closes all dropdowns.
+  menu.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    const listItem = (event.target as HTMLElement).closest<HTMLLIElement>(".countryFlagChooser__option");
+    if (listItem !== null) {
+      select(chooserId, listItem.dataset.countryCode!, listItem);
+      close(true);
+    }
+  });
+
+  dropdownMenu.addEventListener("mousemove", (event) => {
+    const listItem = (event.target as HTMLElement).closest<HTMLLIElement>(".countryFlagChooser__option");
+    if (listItem !== null && listItem !== chooser.highlighted) {
+      setHighlighted(chooser, listItem, false);
+    }
+  });
+
+  searchInput.addEventListener("input", () => {
+    filter(chooser, searchInput.value);
+  });
+
+  searchInput.addEventListener("keydown", (event) => {
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp": {
+        event.preventDefault();
+
+        const visibleItems = getVisibleItems(chooser);
+        if (visibleItems.length === 0) {
+          return;
+        }
+
+        const index = chooser.highlighted === null ? -1 : visibleItems.indexOf(chooser.highlighted);
+        let newIndex: number;
+        if (event.key === "ArrowDown") {
+          newIndex = index + 1 >= visibleItems.length ? 0 : index + 1;
+        } else {
+          newIndex = index - 1 < 0 ? visibleItems.length - 1 : index - 1;
+        }
+
+        setHighlighted(chooser, visibleItems[newIndex], true);
+        break;
+      }
+
+      case "Enter":
+        event.preventDefault();
+
+        if (chooser.highlighted !== null) {
+          select(chooserId, chooser.highlighted.dataset.countryCode!, chooser.highlighted);
+          close(true);
+        }
+        break;
+
+      case "Escape":
+        event.preventDefault();
+        close(true);
+        break;
+
+      case "Tab":
+        close(false);
+        break;
+    }
+  });
+}
+
+function onOpen(chooser: ChooserData): void {
+  chooser.dropdownToggle.setAttribute("aria-expanded", "true");
+  chooser.menu.style.setProperty("width", `${chooser.container.offsetWidth}px`);
+
+  chooser.searchInput.value = "";
+  filter(chooser, "");
+
+  const selected = chooser.items.find((item) => item.listItem.getAttribute("aria-selected") === "true");
+  setHighlighted(chooser, selected?.listItem ?? getVisibleItems(chooser)[0] ?? null, true);
+
+  chooser.searchInput.focus({ preventScroll: true });
+}
+
+/**
+ * Shows only the items matching the query, matches at the start of the name come first.
+ */
+function filter(chooser: ChooserData, query: string): void {
+  const value = normalize(query.trim());
+
+  if (value === "") {
+    chooser.items.forEach((item) => {
+      item.listItem.hidden = false;
+      chooser.dropdownMenu.append(item.listItem);
+    });
+  } else {
+    const startsWith: HTMLLIElement[] = [];
+    const contains: HTMLLIElement[] = [];
+
+    chooser.items.forEach((item) => {
+      let matches = false;
+      if (item.code !== "") {
+        if (item.searchValue.startsWith(value) || item.code === value) {
+          startsWith.push(item.listItem);
+          matches = true;
+        } else if (item.searchValue.includes(value)) {
+          contains.push(item.listItem);
+          matches = true;
+        }
+      }
+
+      item.listItem.hidden = !matches;
+    });
+
+    chooser.dropdownMenu.append(...startsWith, ...contains);
+  }
+
+  const visibleItems = getVisibleItems(chooser);
+  chooser.noMatches.hidden = visibleItems.length > 0;
+  chooser.dropdownMenu.scrollTop = 0;
+  setHighlighted(chooser, visibleItems[0] ?? null, false);
+}
+
+function getVisibleItems(chooser: ChooserData): HTMLLIElement[] {
+  return Array.from(chooser.dropdownMenu.children).filter(
+    (listItem): listItem is HTMLLIElement => listItem instanceof HTMLLIElement && !listItem.hidden,
+  );
+}
+
+function setHighlighted(chooser: ChooserData, listItem: HTMLLIElement | null, scrollIntoView: boolean): void {
+  chooser.highlighted?.classList.remove("active");
+  chooser.highlighted = listItem;
+
+  if (listItem === null) {
+    chooser.searchInput.removeAttribute("aria-activedescendant");
+    return;
+  }
+
+  listItem.classList.add("active");
+  chooser.searchInput.setAttribute("aria-activedescendant", listItem.id);
+
+  if (scrollIntoView) {
+    const list = chooser.dropdownMenu;
+    if (listItem.offsetTop < list.scrollTop) {
+      list.scrollTop = listItem.offsetTop;
+    } else if (listItem.offsetTop + listItem.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = listItem.offsetTop + listItem.offsetHeight - list.clientHeight;
+    }
+  }
+}
+
+/**
+ * Updates the toggle, the selected list item and the clear button for the given country code.
+ */
+function updateSelection(chooser: ChooserData, countryCode: string): void {
+  const { dropdownToggle } = chooser;
+  const item = chooser.items.find((item) => item.code === countryCode && item.code !== "");
+
+  chooser.items.forEach((entry) => {
+    entry.listItem.setAttribute("aria-selected", entry.code === countryCode ? "true" : "false");
+  });
+
+  dropdownToggle.replaceChildren();
+
+  const label = document.createElement("span");
+  label.className = "countryFlagChooser__label";
+  if (item !== undefined && item.iconPath !== null) {
+    dropdownToggle.append(createFlag(item.iconPath, false));
+    label.textContent = item.name;
+  } else {
+    dropdownToggle.append(createFlagPlaceholder());
+    label.classList.add("countryFlagChooser__label--empty");
+    label.textContent = getPhrase("wcf.global.country.noSelection");
+  }
+  dropdownToggle.append(label);
+
+  const caret = document.createElement("fa-icon");
+  caret.className = "countryFlagChooser__caret";
+  caret.setIcon("chevron-down");
+  dropdownToggle.append(caret);
+
+  const showClearButton = chooser.allowEmptyValue && item !== undefined && !dropdownToggle.disabled;
+  chooser.clearButton.hidden = !showClearButton;
+  chooser.container.classList.toggle("countryFlagChooser--clearable", showClearButton);
 }
 
 /**
@@ -212,9 +454,7 @@ function select(chooserId: ChooserId, countryCode: string, listItem?: HTMLElemen
   const chooser = _choosers.get(chooserId)!;
 
   if (listItem === undefined) {
-    listItem = Array.from(chooser.dropdownMenu.children).find((element: Element) => {
-      return (element as HTMLElement).dataset.countryCode === countryCode;
-    }) as HTMLElement;
+    listItem = chooser.items.find((item) => item.code === countryCode)?.listItem;
 
     if (listItem === undefined) {
       throw new Error(`Country list item for code '${countryCode}' not found.`);
@@ -224,13 +464,7 @@ function select(chooserId: ChooserId, countryCode: string, listItem?: HTMLElemen
   chooser.element.value = countryCode;
   triggerEvent(chooser.element, "change");
 
-  chooser.dropdownToggle.innerHTML = listItem.children[0].innerHTML;
-
-  const icon = document.createElement("fa-icon");
-  icon.setIcon("caret-down", true);
-  chooser.dropdownToggle.append(icon);
-
-  _choosers.set(chooserId, chooser);
+  updateSelection(chooser, countryCode);
 
   // execute callback
   if (typeof chooser.callback === "function") {
@@ -241,7 +475,7 @@ function select(chooserId: ChooserId, countryCode: string, listItem?: HTMLElemen
 /** EXPORT */
 
 /**
- * Return thte chooser for an input field.
+ * Returns the chooser for an input field.
  */
 export function getChooser(chooserId: ChooserId): ChooserData {
   const chooser = _choosers.get(chooserId);
@@ -263,6 +497,11 @@ export function getCountryCode(chooserId: ChooserId): string {
  * Remove a chooser by its id.
  */
 export function removeChooser(chooserId: ChooserId): void {
+  const chooser = _choosers.get(chooserId);
+  if (chooser !== undefined) {
+    UiDropdownSimple.destroy(chooser.containerId);
+  }
+
   _choosers.delete(chooserId);
   _submitInputs.delete(chooserId);
 }
@@ -298,14 +537,16 @@ export function setup(
     throw new Error(`Expected a valid container id, cannot find '${chooserId}'`);
   }
 
-  let element = document.getElementById(chooserId) as SelectFieldOrHiddenInput;
+  let element = document.getElementById(chooserId) as SelectFieldOrHiddenInput | null;
   if (element === null) {
-    element = document.createElement("input");
-    element.type = "hidden";
-    element.id = chooserId;
-    element.name = chooserId;
-    element.value = countryCode;
-    container.appendChild(element);
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.id = chooserId;
+    input.name = chooserId;
+    input.value = countryCode;
+    container.appendChild(input);
+
+    element = input;
   }
 
   initElement(chooserId, element, countryCode, countries, callback, allowEmptyValue, immutable);
@@ -316,10 +557,27 @@ type ChooserId = string;
 type SelectFieldOrHiddenInput = HTMLSelectElement | HTMLInputElement;
 
 interface ChooserData {
+  allowEmptyValue: boolean;
   callback: CallbackSelect | undefined;
+  clearButton: HTMLButtonElement;
+  container: HTMLDivElement;
+  containerId: string;
   dropdownMenu: HTMLUListElement;
-  dropdownToggle: HTMLAnchorElement;
+  dropdownToggle: HTMLButtonElement;
   element: SelectFieldOrHiddenInput;
+  highlighted: HTMLLIElement | null;
+  items: ItemData[];
+  menu: HTMLDivElement;
+  noMatches: HTMLDivElement;
+  searchInput: HTMLInputElement;
+}
+
+interface ItemData {
+  code: string;
+  iconPath: string | null;
+  listItem: HTMLLIElement;
+  name: string;
+  searchValue: string;
 }
 
 interface Countries {
