@@ -98,6 +98,17 @@ function initElement(
   dropdownToggle.setAttribute("aria-expanded", "false");
   container.append(dropdownToggle);
 
+  // The form label points to the hidden input, link it to the toggle instead.
+  const label = document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(chooserId)}"]`);
+  if (label !== null) {
+    dropdownToggle.setAttribute("aria-labelledby", `${identify(label)} ${identify(dropdownToggle)}`);
+
+    label.addEventListener("click", (event) => {
+      event.preventDefault();
+      dropdownToggle.focus();
+    });
+  }
+
   const clearButton = document.createElement("button");
   clearButton.type = "button";
   clearButton.className = "countryFlagChooser__clear";

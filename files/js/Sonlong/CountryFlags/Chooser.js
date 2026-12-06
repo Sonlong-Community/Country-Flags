@@ -79,6 +79,15 @@ define(["require", "exports", "tslib", "WoltLabSuite/Core/Language", "WoltLabSui
         dropdownToggle.setAttribute("aria-haspopup", "listbox");
         dropdownToggle.setAttribute("aria-expanded", "false");
         container.append(dropdownToggle);
+        // The form label points to the hidden input, link it to the toggle instead.
+        const label = document.querySelector(`label[for="${CSS.escape(chooserId)}"]`);
+        if (label !== null) {
+            dropdownToggle.setAttribute("aria-labelledby", `${(0, Util_1.identify)(label)} ${(0, Util_1.identify)(dropdownToggle)}`);
+            label.addEventListener("click", (event) => {
+                event.preventDefault();
+                dropdownToggle.focus();
+            });
+        }
         const clearButton = document.createElement("button");
         clearButton.type = "button";
         clearButton.className = "countryFlagChooser__clear";
