@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Projekt
 
-WoltLab-Suite-Plugin `de.sonlong-community.country.flags` (aktuell v2.0.0, benötigt `com.woltlab.wcf` >= 6.2.0). Es stellt ~255 Länderflaggen als SVG (ISO-Code, klein geschrieben, z. B. `de.svg`) sowie API und Formularfeld für andere Plugins bereit. Es ist ein reines Entwickler-Plugin ohne eigene Endnutzer-Funktionen. Der Namespace ist `wcf\…` (Plugin-Code liegt im WCF-Namespace, nicht in einer eigenen App).
+WoltLab-Suite-Plugin `de.sonlong-community.country.flags` (aktuell v2.0.1, benötigt `com.woltlab.wcf` >= 6.2.9). Es stellt ~255 Länderflaggen als SVG (ISO-Code, klein geschrieben, z. B. `de.svg`) sowie API und Formularfeld für andere Plugins bereit. Es ist ein reines Entwickler-Plugin ohne eigene Endnutzer-Funktionen. Der Namespace ist `wcf\…` (Plugin-Code liegt im WCF-Namespace, nicht in einer eigenen App).
 
 ## Framework-Referenz
 
-Das Framework (WoltLab Suite Core 6.2) liegt **außerhalb des Repos** unter `/raw/WCF-6.2` (nicht `WSC6.2`; daneben `WCF-6.1`, `WCF-6.3`). Nutze es zum Nachschlagen von Basisklassen (`SingletonFactory`, `AbstractEagerCache`, `AbstractFormField`, `TImmutableFormField` …), z. B. unter `/raw/WCF-6.2/com.woltlab.wcf/files/lib/` und für TS-Typen `/raw/WCF-6.2/ts` bzw. `node_modules/@woltlab/d.ts`. Die PHPStan-Konfiguration ([phpstan.neon](phpstan.neon)) nutzt diesen Pfad direkt: `/raw/WCF-6.2/phpstan-ambient.neon` (include), `/raw/WCF-6.2/wcfsetup/install/files` (scanDirectories) und `/raw/WCF-6.2/constants.php` (scanFiles); PHP-Version 8.1.2–8.4.99 (wie der Core; das Plugin muss auf PHP 8.1 bis 8.4 laufen, also keine 8.2/8.3-only-Features wie `readonly`-Klassen, typisierte Klassenkonstanten, DNF-Typen oder `json_validate()`; `#[\Override]` ist ok, da unter 8.1 nur ein ignoriertes Attribut), **Level 8** (bewusst strenger als der Core, wie MotoTip), `phpstan-baseline.neon` wird eingebunden (leer halten). Ein Bootstrap-File gibt es nicht mehr. Das Tooling (phpstan.neon, composer-Scripts, tsconfig.json, eslint.config.mjs) entspricht MotoTip (`/projects/Sonlong-Community/MotoTip/main`).
+Das Framework (WoltLab Suite Core 6.2) liegt **außerhalb des Repos** unter `/raw/WCF-6.2` (nicht `WSC6.2`; daneben `WCF-6.1`, `WCF-6.3`). Nutze es zum Nachschlagen von Basisklassen (`SingletonFactory`, `AbstractEagerCache`, `AbstractFormField`, `TImmutableFormField` …), z. B. unter `/raw/WCF-6.2/wcfsetup/install/files/lib/` und für TS-Typen `/raw/WCF-6.2/ts` bzw. `node_modules/@woltlab/d.ts`. Die PHPStan-Konfiguration ([phpstan.neon](phpstan.neon)) nutzt diesen Pfad direkt: `/raw/WCF-6.2/phpstan-ambient.neon` (include), `/raw/WCF-6.2/wcfsetup/install/files` (scanDirectories) und `/raw/WCF-6.2/constants.php` (scanFiles); PHP-Version 8.1.2–8.4.99 (wie der Core; das Plugin muss auf PHP 8.1 bis 8.4 laufen, also keine 8.2/8.3-only-Features wie `readonly`-Klassen, typisierte Klassenkonstanten, DNF-Typen oder `json_validate()`; `#[\Override]` ist ok, da unter 8.1 nur ein ignoriertes Attribut), **Level 8** (bewusst strenger als der Core, wie MotoTip), `phpstan-baseline.neon` wird eingebunden (leer halten). Ein PHPStan-Bootstrap-File gibt es nicht mehr. Das Tooling (phpstan.neon, composer-Scripts, tsconfig.json, eslint.config.mjs) entspricht MotoTip (`/projects/Sonlong-Community/MotoTip/main`).
 
 ## Befehle
 
@@ -41,7 +41,7 @@ Datenfluss: SVG-Dateien → Cache → Handler → Formularfeld → JS-Chooser.
 
 ## Konventionen
 
-- PHP: Klassen `final`, `#[\Override]`, native Funktionen mit führendem Backslash (`\sprintf`, `\json_encode`), 4 Leerzeichen, Klassen-Docblock mit `@author Stefan Larisch <Sonlong>, Marco Daries <xDeraiser>` / `@copyright` / `@license`. Neue öffentliche API mit `@since <Version>` annotieren.
+- PHP: Klassen `final`, `#[\Override]`, native Funktionen mit führendem Backslash (`\sprintf`, `\json_encode`), 4 Leerzeichen, Klassen-Docblock mit `@author Stefan Larisch <Sonlong>, Marco Daries` / `@copyright` / `@license`. Neue öffentliche API mit `@since <Version>` annotieren.
 - Templates (`.tpl`) und `.editorconfig`-Standard: Tabs in Templates, siehe `.editorconfig`.
 - Neue Flaggen: SVG, kleingeschriebener ISO-Code als Dateiname (PR-Vorgabe laut README).
 - Commit-Stil: Conventional Commits (`fix:`, `chore:`), Release-Commits `Version X.Y.Z`.
