@@ -46,8 +46,8 @@ function initElement(
 
   const dropdownMenu = document.createElement("ul");
   dropdownMenu.className = "dropdownMenu countryFlag";
-  dropdownMenu.style.maxHeight = '200px';
-  dropdownMenu.style.overflowY = 'auto';
+  dropdownMenu.style.maxHeight = "200px";
+  dropdownMenu.style.overflowY = "auto";
   container.appendChild(dropdownMenu);
 
   function callbackClick(event: MouseEvent): void {

@@ -36,8 +36,8 @@ define(["require", "exports", "WoltLabSuite/Core/Language", "WoltLabSuite/Core/D
         container.appendChild(dropdownToggle);
         const dropdownMenu = document.createElement("ul");
         dropdownMenu.className = "dropdownMenu countryFlag";
-        dropdownMenu.style.maxHeight = '200px';
-        dropdownMenu.style.overflowY = 'auto';
+        dropdownMenu.style.maxHeight = "200px";
+        dropdownMenu.style.overflowY = "auto";
         container.appendChild(dropdownMenu);
         function callbackClick(event) {
             const target = event.currentTarget;
