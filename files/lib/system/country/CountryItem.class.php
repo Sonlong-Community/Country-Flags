@@ -28,16 +28,27 @@ final class CountryItem
 
     /**
      * Returns the name of the country.
+     *
+     * The name is provided by ICU. Subdivision codes such as `gb-sct` are not known to ICU,
+     * they are shown as the name of the country followed by the subdivision code, e.g.
+     * "United Kingdom (SCT)".
      */
     public function getCountryName(): string
     {
-        return \Locale::getDisplayRegion(
-            \sprintf(
-                '-%s',
-                \strtoupper($this->countryCode)
-            ),
+        $parts = \explode('-', $this->countryCode, 2);
+        $country = \strtoupper($parts[0]);
+        $subdivision = $parts[1] ?? '';
+
+        $name = \Locale::getDisplayRegion(
+            \sprintf('-%s', $country),
             WCF::getLanguage()->getLocale(),
-        ) ?: \strtoupper($this->countryCode);
+        ) ?: $country;
+
+        if ($subdivision !== '') {
+            $name .= \sprintf(' (%s)', \strtoupper($subdivision));
+        }
+
+        return $name;
     }
 
     /**
