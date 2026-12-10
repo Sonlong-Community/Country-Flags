@@ -10,6 +10,8 @@ This plugin provides a comprehensive collection of country flags in SVG format. 
 - `CountryHandler` API to fetch all countries or a single one, sorted by name according to the active language
 - `CountryFlagFormField` for the WSC form builder with a searchable dropdown (search, keyboard navigation, clear button)
 - JavaScript module `Sonlong/CountryFlags/Chooser` to use the chooser outside of the form builder
+- `CountryItem::getImageTag()` for a consistent, escaped `<img>` tag of a flag (since 2.1.0)
+- `CountryColumnRenderer` and `CountrySelectFilter` for grid views and list views (since 2.1.0)
 
 ## Usage Examples (WoltLab Suite Core)
 
@@ -97,6 +99,42 @@ Template usage for a single country (if `$country` is assigned):
 </select>
 ```
 
+### Flag image tag (since 2.1.0)
+
+`getImageTag()` returns `<img src="…" width="24" height="24" alt="" loading="lazy" class="countryFlag">`. The `src` is the absolute URL from `getURL()`, already escaped. The flag keeps its aspect ratio inside the square box.
+
+```php
+$country->getImageTag();          // 24 × 24, lazy loading
+$country->getImageTag(32, false); // 32 × 32, loading="eager"
+```
+
+```smarty
+{if $country}{unsafe:$country->getImageTag()} {$country->getCountryName()}{/if}
+```
+
+### Grid views and list views (since 2.1.0)
+
+`CountryColumnRenderer` renders a column that holds a country code as flag plus country name. It only uses the column value, so it works for any object with a country code column. Empty or unknown codes are rendered as an empty string. `CountrySelectFilter` offers all countries as a dropdown, sorted by name in the active language.
+
+```php
+<?php
+
+use wcf\system\gridView\GridViewColumn;
+use wcf\system\gridView\renderer\CountryColumnRenderer;
+use wcf\system\view\filter\CountrySelectFilter;
+
+GridViewColumn::for('countryCode')
+    ->label('wcf.example.country')
+    ->renderer(new CountryColumnRenderer())
+    ->filter(new CountrySelectFilter('countryCode', 'wcf.example.country'))
+    ->sortable();
+```
+
+- `new CountryColumnRenderer(int $flagSize = 24, bool $showName = true)` – pass `showName: false` for a flag-only column.
+- `new CountrySelectFilter(string $id, string $languageItem, string $databaseColumn = '')` – `$databaseColumn` is only required if the column is not `<table alias>.<id>`.
+
+List views render their items with templates, use `getImageTag()` there.
+
 ### Form builder field
 
 `CountryFlagFormField` renders the searchable chooser and stores the lowercase country code.
@@ -144,6 +182,9 @@ The phrases used by the chooser are preloaded by the plugin, no `{jsphrase}` is 
 - `CountryItem::getCountryName(): string`
 - `CountryItem::getFilePath(): string` (relative path to the SVG file, see `RELATIVE_WCF_DIR`)
 - `CountryItem::getURL(): string` (absolute URL to the SVG file, since 2.0.0)
+- `CountryItem::getImageTag(int $size = 24, bool $lazyLoading = true): string` (escaped `<img>` tag, since 2.1.0)
+- `wcf\system\gridView\renderer\CountryColumnRenderer` (since 2.1.0)
+- `wcf\system\view\filter\CountrySelectFilter` (since 2.1.0)
 
 Notes:
 - The data is built by a cache builder from the available SVG files. After adding/removing flags, clear the cache in the ACP under “System → Management → Clear cache”.

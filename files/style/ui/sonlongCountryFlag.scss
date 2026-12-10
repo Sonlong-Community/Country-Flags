@@ -1,0 +1,10 @@
+/* Flag image, see `CountryItem::getImageTag()` */
+img.countryFlag {
+	object-fit: contain;
+	vertical-align: middle;
+}
+
+/* Grid view column, see `CountryColumnRenderer` */
+.gridView__column.gridView__column--country {
+	white-space: nowrap;
+}

@@ -3,6 +3,7 @@
 namespace wcf\system\country;
 
 use wcf\system\WCF;
+use wcf\util\StringUtil;
 
 /**
  * Represents a country with code, name, and flag path.
@@ -74,6 +75,25 @@ final class CountryItem
             '%simages/country/flags/%s.svg',
             WCF::getPath(),
             $this->countryCode
+        );
+    }
+
+    /**
+     * Returns an `<img>` tag of the country flag.
+     *
+     * The flag is shown in a square box of the given size with its aspect ratio preserved,
+     * the `alt` attribute is empty because the flag is meant to accompany the country name.
+     *
+     * @since 2.1.0
+     */
+    public function getImageTag(int $size = 24, bool $lazyLoading = true): string
+    {
+        return \sprintf(
+            '<img src="%s" width="%d" height="%d" alt="" loading="%s" class="countryFlag">',
+            StringUtil::encodeHTML($this->getURL()),
+            $size,
+            $size,
+            $lazyLoading ? 'lazy' : 'eager'
         );
     }
 }
