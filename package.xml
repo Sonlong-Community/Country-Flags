@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd" name="de.sonlong-community.country.flags">
+<package name="de.sonlong-community.country.flags" xmlns="http://www.woltlab.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.woltlab.com http://www.woltlab.com/XSD/6.0/package.xsd">
 	<packageinformation>
 		<!-- de.sonlong-community.country.flags -->
 		<packagename>[Developer] Country Flags</packagename>
 		<packagename language="de">[Entwickler] Länderflaggen</packagename>
 		<packagedescription>Country flags with API and a searchable form field for country selection in other plugins</packagedescription>
 		<packagedescription language="de">Länderflaggen mit API und durchsuchbarem Formularfeld zur Länderauswahl für andere Plugins</packagedescription>
-		<version>2.0.1</version>
-		<date>2026-12-06</date>
+		<version>2.1.0</version>
+		<date>2026-12-10</date>
 	</packageinformation>
 	<authorinformation>
 		<author>Sonlong, Marco D.</author>
@@ -24,7 +24,7 @@
 		<instruction type="template"/>
 		<instruction type="language"/>
 	</instructions>
-	<instructions type="update" fromversion="2.0.0">
+	<instructions type="update" fromversion="2.0.*">
 		<instruction type="file"/>
 		<instruction type="template"/>
 	</instructions>
